@@ -20,12 +20,17 @@ After playing, the player should be able to:
 
 ## How to play
 
-1. **Mini games.** Open the menu and play the 10 modules across 5 stages. Passing a module (★ score and ≥ 70% accuracy) unlocks and mounts that CPU part on the 3D chip.
-2. **Timing.** Hit the green zone on the timing bar (`Space` or **EXECUTE**) to earn **Compute** (ops), the currency you spend on upgrades. Open **Instruction Lab** on the left dock, pick `ADD`, `LW`, or `BEQ`, and press **Watch path** to see the route that instruction takes through the chip.
-3. **Faults.** Every so often a hardware alert appears above the chip. Click the failing 3D component to repair it and earn bonus Compute.
-4. **Upgrade.** Spend Compute to upgrade parts. Higher levels also require stars earned in that part's mini game. After Stage 2 you can turn on **Overclock** (higher clock speed, tighter timing window).
-5. **Speed Tests (optional).** Open **Speed Testing** on the left dock to check how fast your CPU runs real jobs (camera burst, browser tabs, big data scan). Upgrade bottleneck parts and beat the target time for bonus Compute.
-6. **Stuck?** Open **Tutor** on the left dock for hints. When all 5 stages are complete, **Game Completion | Feedback** shows your CPU's evolution and a short feedback form.
+How the game aligns with the course
+
+Overclocked follows the educational goals of the project: the player has to reason about the concept to make progress, and every challenge gives feedback. Quiz questions are not placed between unrelated rounds; the mini game itself is the reasoning task.
+
+Course concept	Where it appears	What the player does	Feedback
+Pipeline hazards (RAW, load-use, structural, control)	Hazard Lab (Stage 2)	Chooses Run Normal, Forward, Stall 1 Cycle or Flush for each hazard	Immediate result; the Tutor shows side-by-side comparisons when the same mistake repeats
+Cache organization and replacement	Cache Keeper and Memory Sorter (Stage 4)	Maps addresses to sets, decides hit or miss, picks the block to replace (LRU); places data in the right memory level from its size and use	Hit and miss results, score and stars
+Performance equation: Time = IC × CPI × cycle time	Speed Tests	Upgrades the weak part of each real workload, chooses RISC or CISC, and can turn on Overclock	A target time, a before and after comparison, and a breakdown of where the time goes
+Instruction datapath	Instruction Lab and the 3D chip	Picks ADD, LW or BEQ and watches the path through the CPU parts	The path lights up on the chip
+Multi-core and Amdahl's law	Core Scheduler (Stage 5)	Dispatches tasks to idle cores while serial sections wait for all cores	A live Amdahl speedup readout shows how serial work limits the gain
+Hardware diagnosis	Faults	Reads the symptom and clicks the failing component	Explains why the correct part is correct and why the other parts are not
 
 **Reviewers:** `MENU → SETTINGS → Showcase / Grading Mode` unlocks all 5 stages so you can play any stage in any order. `Full unlock` (also in Settings) is for demos and testing only: it installs every part at max level and cannot be undone except with **Reset game**, so use a fresh browser window if you want to keep your own progress.
 
@@ -46,14 +51,74 @@ After playing, the player should be able to:
 
 ---
 
-## How the learning is built into the gameplay
+## How the game aligns with the course
 
-- Parts are unlocked by passing the matching mini game with ≥ 70% accuracy, and upgrading a part needs stars from that mini game. Compute alone cannot skip the learning.
-- Each mini game requires the player to reason about the concept, not just answer a quiz between rounds.
-- **Misconception tracking (ChipBot):** Repeated mistakes (such as confusing ALU vs. Control Unit or forwarding vs. load-use stalls) trigger side-by-side comparison hints and a per-stage mastery summary.
-- **Speed Tests & trade-offs:** Each real-world job is slow because of one weak part, connecting **Time = IC × CPI × cycle time** directly to upgrades, RISC vs. CISC choices, and Overclock mode (higher clock speed vs. a tighter timing window).
+Overclocked follows the educational goals of the project: the player has to reason about the concept to make progress, and every challenge gives feedback. Quiz questions are not placed between unrelated rounds; the mini game itself is the reasoning task.
+
+| Course concept | Where it appears | What the player does | Feedback |
+|---|---|---|---|
+| Pipeline hazards (RAW, load-use, structural, control) | Hazard Lab (Stage 2) | Chooses Run Normal, Forward, Stall 1 Cycle or Flush for each hazard | Immediate result; the Tutor shows side-by-side comparisons when the same mistake repeats |
+| Cache organization and replacement | Cache Keeper and Memory Sorter (Stage 4) | Maps addresses to sets, decides hit or miss, picks the block to replace (LRU); places data in the right memory level from its size and use | Hit and miss results, score and stars |
+| Performance equation: Time = IC × CPI × cycle time | Speed Tests | Upgrades the weak part of each real workload, chooses RISC or CISC, and can turn on Overclock | A target time, a before and after comparison, and a breakdown of where the time goes |
+| Instruction datapath | Instruction Lab and the 3D chip | Picks ADD, LW or BEQ and watches the path through the CPU parts | The path lights up on the chip |
+| Multi-core and Amdahl's law | Core Scheduler (Stage 5) | Dispatches tasks to idle cores while serial sections wait for all cores | A live Amdahl speedup readout shows how serial work limits the gain |
+| Hardware diagnosis | Faults | Reads the symptom and clicks the failing component | Explains why the correct part is correct and why the other parts are not |
+
+**Feedback and progression**
+
+- A mini game is passed with at least 70% accuracy, which unlocks and mounts that part on the 3D chip.
+- Upgrading a part needs stars from its mini game, and Compute pays for the upgrade. Compute alone cannot skip the learning.
+- Five stages follow the build order, from bare silicon to a modern multi-core chip.
+- The Tutor tracks repeated mistakes (for example confusing the ALU with the control unit, or forwarding with a load-use stall) and gives a per-stage mastery summary.
 
 ---
+
+## Architecture
+
+The game is plain HTML, CSS and JavaScript. `index.html` loads the script files in a fixed order, and `main.js` loads last to start everything.
+
+- **Content:** `content.js` holds the data: parts, stages, tags, hardware faults, common confusions, CPU eras and the tutor's Q&A.
+- **State and performance model:** `core.js` holds the game state and the performance model (the iron law, `Time = IC × CPI × cycle time`) and the instruction tracer. `main.js` handles saving and loading, the income and fault timers, and startup.
+- **Engine:** `engine.js` runs every mini game the same way (timer, stars, the 70% accuracy gate, the stage hub), so a mini game file only describes its own rules.
+- **Mini games:** one file per mini game in `js/games/`.
+- **Interface:** `ui.js` (menu and panels), `chip.js` (the isometric SVG chip, install animation and fault diagnosis), `bot.js` (Tutor hints, confusion comparisons, tutor Q&A), `theater.js` (Tutor badge, mastery donut charts, stage briefing and debrief), `benchmark.js` (Speed Tests), `welcome.js` (welcome screen and CPU evolution finale) and `feedback.js` (feedback form).
+
+More detail is in `ARCHITECTURE.md`.
+
+---
+
+## Development and testing
+
+Overclocked is built with plain HTML, CSS and JavaScript, with no framework and nothing to install. The isometric 3D chip is drawn with SVG, and progress is saved in the browser.
+
+We built it in iterations. An early prototype was merged with the team's interface work into one modular version. Teammates then played it and gave feedback, which led to intro screens before each mini game, a clearer Speed Tests panel, a labeled instruction picker, and a decluttered sidebar. Changes went through pull requests, and scoring settings (time, star thresholds, penalties) were compared between versions to make sure they were not changed by accident.
+
+For testing we played every stage in a fresh browser window and used Showcase mode to reach any stage quickly.
+
+---
+
+## How to run
+
+No installation is needed. Play it from the course game gallery once it is published (https://riseatlsu.github.io/CSC-3501-Fall-2026/), or open `index.html` in a modern browser.
+
+If a browser blocks local scripts, run `python3 -m http.server` in this folder and open `http://localhost:8000/`.
+
+---
+
+## Project structure
+
+| Path | What it is |
+|---|---|
+| `index.html` | Entry point |
+| `style.css` | Styles |
+| `js/` | Game code: `content.js`, `core.js`, `engine.js`, `ui.js`, `chip.js`, `bot.js`, `benchmark.js`, `welcome.js`, `feedback.js`, `theater.js`, `main.js` |
+| `js/games/` | One file per mini game |
+| `ARCHITECTURE.md` | Notes on how the code is organized |
+| `thumbnail.png` | Gallery thumbnail (800 x 450) |
+| `README.md` | This file |
+
+
+
 
 ## Team and contributions
 
