@@ -7,7 +7,7 @@ GAMES.fpu = {
     stars: [60, 130, 210],
     badPenalty: 6,
     menuIntro: true,
-    about: "The FPU stores decimal numbers as bits. In this mini float you set 8 bits: 1 sign, 4 exponent, 3 fraction. Value = (−1)^S × (1 + M/8) × 2^(E − 7). Flip bits to match the target number.",
+    about: "The FPU stores decimal numbers as bits. Think of a target as (1.something) × (a power of 2). For example, 6 = 1.5 × 2². Set the sign, then the exponent (power + 7), then the fraction. The screen shows what your bits make as you flip them.",
     rule: "",
     introKeyTitle: "FLOAT FIELDS",
     introKey: ""
@@ -37,6 +37,10 @@ GAMES.fpu = {
         subEl.style.cssText = "font-size:12px;color:#4a47c8;margin-top:4px;";
         var checkBtn = mk(arena, "button", "bigbtn", "ENCODE ✔");
 
+        // the first rounds use easy positive numbers
+        var starterPool = [
+            { val: 1.0 }, { val: 2.0 }, { val: 1.5 }, { val: 3.0 }, { val: 4.0 }
+        ];
         var easyPool = [
             { val: 1.0, bits: [0, 0,1,1,1, 0,0,0] },
             { val: 1.5, bits: [0, 0,1,1,1, 1,0,0] },
@@ -56,7 +60,7 @@ GAMES.fpu = {
             { val: 0.25, bits: [0, 0,1,0,1, 0,0,0] }
         ];
 
-        var cur = null, bits = [0, 0,1,1,1, 0,0,0], solved = 0;
+        var cur = null, bits = [0, 0,0,0,0, 0,0,0], solved = 0;
         function evalBits(b) {
             var s = b[0] ? -1 : 1;
             var e = b[1] * 8 + b[2] * 4 + b[3] * 2 + b[4];
@@ -73,14 +77,38 @@ GAMES.fpu = {
                 t.onclick = function () { bits[idx] = 1 - bits[idx]; beep(420, 35); draw(); };
             })(i);
             var ev = evalBits(bits);
-            subEl.innerHTML = "Your fields: S=" + bits[0] + " · E=" + ev.e + " (2<sup>" + (ev.e - 7) + "</sup>) · M=1." + bits.slice(5).join("");
+            var match = Math.abs(ev.val - cur.val) < 1e-6;
+            subEl.innerHTML = "Sign " + (bits[0] ? "−" : "+") + " · Power 2<sup>" + (ev.e - 7) + "</sup> (E=" + ev.e + ") · Fraction " + (1 + ev.m / 8)
+                + "<br>Your bits make: <b>" + ev.val + "</b>" + (match ? " ✔ Match! Press ENCODE" : "");
+            subEl.style.color = match ? "#065f46" : "#4a47c8";
+        }
+        // split a number into 1.something times a power of 2
+        function breakDown(val) {
+            var size = Math.abs(val), power = 0;
+            while (size >= 2) { size = size / 2; power++; }
+            while (size < 1) { size = size * 2; power--; }
+            return { negative: val < 0, power: power, fraction: size };
+        }
+        // list which of the three fields are still wrong
+        function wrongFields() {
+            var want = breakDown(cur.val), ev = evalBits(bits), wrong = [];
+            if ((ev.s < 0) !== want.negative) wrong.push("sign");
+            if (ev.e - 7 !== want.power) wrong.push("exponent");
+            if (1 + ev.m / 8 !== want.fraction) wrong.push("fraction");
+            return wrong.join(", ");
         }
         function next() {
-            var pool = (lvl("fpu") >= 2 || solved >= 3) ? easyPool.concat(hardPool) : easyPool;
-            cur = pool[rand(0, pool.length - 1)];
-            bits = [0, 0,1,1,1, 0,0,0];
+            var pool;
+            if (lvl("fpu") < 2 && solved < 3) pool = starterPool;
+            else if (lvl("fpu") >= 2 || solved >= 6) pool = easyPool.concat(hardPool);
+            else pool = easyPool;
+            // do not repeat the same target twice in a row
+            var last = cur ? cur.val : null;
+            do { cur = pool[rand(0, pool.length - 1)]; } while (cur.val === last);
+            // start at all zeros so no target is already solved
+            bits = [0, 0,0,0,0, 0,0,0];
             targetEl.innerHTML = "Encode: <span style='color:#be2a78'>" + cur.val + "</span>";
-            hintEl.innerHTML = (lvl("fpu") >= 2 ? "Lv" + lvl("fpu") + " FPU: fractional &amp; negative exponents active!" : "Tip: Pick Sign, then E = (power of 2) + 7, then 1.MMM");
+            hintEl.innerHTML = "1) Sign  2) E = power of 2, plus 7  3) Fraction";
             g.info("solved " + solved);
             draw();
         }
@@ -91,7 +119,10 @@ GAMES.fpu = {
                 g.good(cur.val < 1 && cur.val > -1 ? 18 : 14, "✔ " + cur.val + " = " + bits.join(""), "fpu_float");
                 next();
             } else {
-                g.bad("Got " + ev.val + " (expected " + cur.val + ")", "fpu_float");
+                var want = breakDown(cur.val);
+                // after a miss, show how the target breaks apart
+                hintEl.innerHTML = "Hint: " + cur.val + " = " + (want.negative ? "−" : "") + want.fraction + " × 2<sup>" + want.power + "</sup>";
+                g.bad("Check: " + wrongFields(), "fpu_float");
             }
         };
         next();
