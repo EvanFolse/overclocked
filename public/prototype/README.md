@@ -128,7 +128,7 @@ If a browser blocks local scripts, run `python3 -m http.server` in this folder a
 |-------------|---|
 | Gary Ye | ChipBot tutor, stage briefing and mastery donut charts, initial welcome screen, hardware fault diagnosis, Speed Tests benchmarks, end-of-game feedback form, carry and signed overflow flags in the ALU mini game (*Bit Flip*), the Part Demo, the initial README, and merging team modules into the integrated build. |
 | Evan        |  |
-| Jacob       |  |
+| Jacob       |Idle clicker game concept and the name *Overclocked*, initial demo, and designed the stage mini games that replaced the earlier question-based format. Fixed and simplified the Stage 5 mini games (FPU and Core Scheduler).  |
 | Bruce Brown |Hazard lab minigame in stage 2, players manage pipeline and deal with hazards. Clock sync in stage 2 where players manage different instructions, minor bug fixing
 |
 
