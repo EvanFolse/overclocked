@@ -87,6 +87,28 @@ More detail is in `ARCHITECTURE.md`.
 
 ---
 
+## Development
+
+### Technology
+
+Overclocked is plain HTML, CSS and JavaScript with no framework and nothing to install, so it runs from any static web server such as GitHub Pages. The 3D chip is drawn with SVG, and progress is saved in the browser.
+
+### Structure
+
+We split the game into three layers (details in the Architecture section above): the data (`content.js`), one shared mini game engine (`engine.js`), and one small file per mini game that only describes its own rules. This kept each part small and let several people work in parallel with few merge conflicts.
+
+### Design decisions
+
+- Parts unlock only by passing the matching mini game, and upgrades also need stars from it, so the in-game currency (Compute) cannot replace learning.
+- The models are small on purpose (for example a 4-bit ALU, a 2-set cache and an 8-bit floating-point format) so players can reason and calculate by hand.
+- Speed Tests are optional. They connect the parts to the performance equation without making the main loop harder.
+- Showcase mode and Full unlock let reviewers reach any stage quickly.
+
+### Process and testing
+
+We started from an early prototype and merged it with the team's interface work, then improved the game in rounds of teammate playtesting. The feedback led to intro screens before each mini game, a clearer Speed Tests panel, a labeled instruction picker and a decluttered sidebar. Changes went through pull requests, and scoring settings (time, star thresholds, penalties) were compared between versions to catch accidental changes. We tested by playing every stage in a fresh browser window.
+
+---
 ## Development and testing
 
 Overclocked is built with plain HTML, CSS and JavaScript, with no framework and nothing to install. The isometric 3D chip is drawn with SVG, and progress is saved in the browser.
