@@ -127,7 +127,7 @@ If a browser blocks local scripts, run `python3 -m http.server` in this folder a
 | Member      | Contributions |
 |-------------|---|
 | Gary Ye | ChipBot tutor, stage briefing and mastery donut charts, initial welcome screen, hardware fault diagnosis, Speed Tests benchmarks, end-of-game feedback form, carry and signed overflow flags in the ALU mini game (*Bit Flip*), the Part Demo, the initial README, and merging team modules into the integrated build. |
-| Evan        |  |
+| Evan Folse | Took the full app and Stages 1-5 and refined the UI for a cleaner look. Reworked the Stage 1, 3, and 4 mini games so they play more clearly and feel better. Added the timing bar for the clicker. Polished the Tutor, Speed Testing, and Instruction Lab UI after Gary built the core functionality. Replaced the early flat 2D CPU with the more animated chip view. |
 | Jacob       |Idle clicker game concept and the name *Overclocked*, initial demo, and designed the stage mini games that replaced the earlier question-based format. Fixed and simplified the Stage 5 mini games (FPU and Core Scheduler).  |
 | Bruce Brown |Hazard lab minigame in stage 2, players manage pipeline and deal with hazards. Clock sync in stage 2 where players manage different instructions, minor bug fixing|
 
