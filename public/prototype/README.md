@@ -131,5 +131,7 @@ If a browser blocks local scripts, run `python3 -m http.server` in this folder a
 | Jacob       |Idle clicker game concept and the name *Overclocked*, initial demo, and designed the stage mini games that replaced the earlier question-based format. Fixed and simplified the Stage 5 mini games (FPU and Core Scheduler).  |
 | Bruce Brown |Hazard lab minigame in stage 2, players manage pipeline and deal with hazards. Clock sync in stage 2 where players manage different instructions, minor bug fixing|
 
+## AI use
 
+We utilized multiple different AIs in order to program, troubleshoot, and better understand concepts when turning them into mini games. Some of the AI platforms used are Cursor, ChatGPT, Claude, and Gemini.
 
